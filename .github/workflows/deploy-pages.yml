@@ -1,0 +1,96 @@
+name: Deploy React Assignments to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Prepare Pages output directory and root portal
+        run: |
+          mkdir -p _site
+          cp pages-portal/index.html _site/index.html
+          touch _site/.nojekyll
+
+      - name: Build all 13 React assignments
+        run: |
+          set -e
+          REPO_BASE="/react-assignments"
+
+          build_vite() {
+            local dir="$1"
+            local slug="$2"
+            local extra_env="$3"
+            echo "=== Building $dir -> $REPO_BASE/$slug/ ==="
+            (
+              cd "$dir"
+              npm install --no-audit --no-fund
+              eval "$extra_env VITE_USE_HASH_ROUTER=true npx vite build --base=$REPO_BASE/$slug/"
+            )
+            mkdir -p "_site/$slug"
+            cp -r "$dir/dist/." "_site/$slug/"
+          }
+
+          build_vite "Assignment_1_Personal_portfolio"        "assignment-1"  ""
+          build_vite "Assignment_2_Student_information_portal" "assignment-2" ""
+
+          echo "=== Building Assignment_3_Employee_Directory (CRA) -> $REPO_BASE/assignment-3/ ==="
+          (
+            cd "Assignment_3_Employee_Directory"
+            npm install --no-audit --no-fund
+            CI=false PUBLIC_URL="$REPO_BASE/assignment-3" npm run build
+          )
+          mkdir -p "_site/assignment-3"
+          cp -r "Assignment_3_Employee_Directory/build/." "_site/assignment-3/"
+
+          build_vite "Assignment_4_Weather_dashboard"         "assignment-4"  ""
+          build_vite "Assignment_5_Online_shopping_cart"      "assignment-5"  ""
+          build_vite "Assignment_6_Task_Manager"              "assignment-6"  ""
+          build_vite "Assignment_7_Authentication_System"     "assignment-7"  ""
+          build_vite "Assignment_8_Expense_Tracker"           "assignment-8"  ""
+          build_vite "Assignment_9_Blog_Application"          "assignment-9"  "VITE_STATIC_DEMO=true"
+          build_vite "Assignment_10_Movie_Search_Application" "assignment-10" ""
+          build_vite "Assignment_11_React_Dashboard"          "assignment-11" ""
+          build_vite "Assignment_12_Redux_Ecommerce"          "assignment-12" ""
+          build_vite "Assignment_13_Attendance_System"        "assignment-13" ""
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

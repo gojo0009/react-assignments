@@ -1,5 +1,6 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+const Router = import.meta.env.VITE_USE_HASH_ROUTER === 'true' ? HashRouter : BrowserRouter;
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { TaskProvider } from './context/TaskContext';
 import { Layout } from './components/Layout';
@@ -30,7 +31,7 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider>
         <TaskProvider>
-          <BrowserRouter>
+          <Router>
           <Routes>
             {/* Master Layout */}
             <Route path="/" element={<Layout />}>
@@ -87,7 +88,7 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
-        </BrowserRouter>
+        </Router>
       </TaskProvider>
     </AuthProvider>
     </ErrorBoundary>

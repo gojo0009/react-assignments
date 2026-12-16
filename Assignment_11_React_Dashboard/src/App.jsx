@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+const Router = import.meta.env.VITE_USE_HASH_ROUTER === 'true' ? HashRouter : BrowserRouter;
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { OrderProvider, useOrders } from './context/OrderContext';
 import { createAppTheme } from './theme/createAppTheme';
@@ -16,7 +17,7 @@ const ThemedRouterShell = () => {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route path="/" element={<DashboardLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
@@ -26,7 +27,7 @@ const ThemedRouterShell = () => {
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </Router>
     </ThemeProvider>
   );
 };

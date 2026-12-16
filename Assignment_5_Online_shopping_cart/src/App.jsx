@@ -1,5 +1,6 @@
 import React, { Component, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+const Router = import.meta.env.VITE_USE_HASH_ROUTER === 'true' ? HashRouter : BrowserRouter;
 import { CartProvider } from './CartContext';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -46,7 +47,7 @@ class ErrorBoundary extends Component {
 
   handleReset = () => {
     localStorage.clear();
-    window.location.href = '/';
+    window.location.href = import.meta.env.BASE_URL || '/';
   };
 
   render() {

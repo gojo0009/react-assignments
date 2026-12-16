@@ -1,4 +1,4 @@
-export const HARDWARE_PRODUCTS = [
+const RAW_HARDWARE_PRODUCTS = [
   // --- CPUS ---
   {
     id: 'cpu-7800x3d',
@@ -1256,3 +1256,12 @@ export const HARDWARE_PRODUCTS = [
     }
   }
 ];
+
+const ASSET_BASE = import.meta.env.BASE_URL || '/';
+export const HARDWARE_PRODUCTS = RAW_HARDWARE_PRODUCTS.map((item) => ({
+  ...item,
+  image:
+    typeof item.image === 'string' && item.image.startsWith('/images/')
+      ? `${ASSET_BASE}${item.image.slice(1)}`
+      : item.image
+}));
