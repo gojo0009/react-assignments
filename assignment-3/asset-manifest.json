@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/react-assignments/assignment-3/static/css/main.df786a6e.css",
+    "main.js": "/react-assignments/assignment-3/static/js/main.1a64a616.js",
+    "index.html": "/react-assignments/assignment-3/index.html",
+    "main.df786a6e.css.map": "/react-assignments/assignment-3/static/css/main.df786a6e.css.map",
+    "main.1a64a616.js.map": "/react-assignments/assignment-3/static/js/main.1a64a616.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.df786a6e.css",
+    "static/js/main.1a64a616.js"
+  ]
+}
